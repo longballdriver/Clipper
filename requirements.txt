@@ -1,10 +1,8 @@
-torch
-torchaudio
-funasr>=1.2.0
-modelscope
-huggingface_hub
-moviepy
-gradio
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch==2.11.0+cpu
+torchaudio==2.11.0+cpu
+funasr==1.3.14
+huggingface_hub>=0.33.5,<2.0
+gradio==5.50.0
 numpy<2.0
-librosa
-soundfile
