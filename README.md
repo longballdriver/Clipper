@@ -8,19 +8,21 @@ sdk_version: 5.50.0
 app_file: app.py
 pinned: true
 license: mit
-short_description: "AI Video Clipping: speak to clip, powered by FunASR + LLM"
+short_description: "Chinese sentence-based video clipping with FunASR"
 ---
 
-# FunClip: AI-Powered Video Clipping
+# FunClip: ASR-Guided Video Clipping
 
-Upload a video → FunASR transcribes all speech with timestamps → Select segments by text → Export precise clips automatically.
+Upload a Chinese-language video → FunASR Paraformer transcribes it with sentence-level timestamps → Select one or more sentences → Export the selected segments as a clip.
 
-## Features
-- 🎬 Automatic speech-to-text with word-level timestamps
-- ✂️ Click on any sentence to create a clip
-- 🤖 LLM-assisted smart clipping (find highlights automatically)
-- 🌍 Multi-language support (Chinese, English, Japanese, Korean, etc.)
+## What This Space Does
+- Transcribes Chinese speech with FunASR Paraformer on CPU
+- Returns sentence-level timestamps for each recognized segment
+- Lets you select and concatenate one or more sentences
+- Exports the result as an MP4 with FFmpeg
+
+Short videos provide the best interactive experience on the shared CPU runtime. For multilingual ASR and LLM-assisted smart clipping, install the full [FunClip](https://github.com/modelscope/FunClip) app locally.
 
 ## Links
-- **GitHub**: [FunClip](https://github.com/modelscope/FunClip) (⭐ 5.6k+)
+- **GitHub**: [Star the FunClip repository](https://github.com/modelscope/FunClip)
 - **ASR Engine**: [FunASR](https://github.com/modelscope/FunASR) | [Fun-ASR](https://github.com/FunAudioLLM/Fun-ASR)
