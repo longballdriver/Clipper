@@ -131,12 +131,12 @@ def clip_video(video_path, sentences_json, selected_indices):
 description_html = """
 <div style="text-align: center; max-width: 850px; margin: 0 auto;">
     <h1 style="font-size: 2.2em; margin-bottom: 0.1em;">✂️ FunClip</h1>
-    <p style="font-size: 1.3em; color: #444;">AI Video Clipping — Speak to Clip</p>
+    <p style="font-size: 1.3em; color: #444;">Chinese Video Clipping with FunASR</p>
     <p style="font-size: 1em; color: #666;">
-        Upload a video → Auto-transcribe with timestamps → Select text segments → Export precise clips
+        Upload a Chinese-language video → Transcribe with sentence-level timestamps → Select segments → Export a clip
     </p>
     <p style="font-size: 0.9em; margin-top: 0.8em;">
-        <a href="https://github.com/modelscope/FunClip" target="_blank">⭐ GitHub (5.6k+ stars)</a> ·
+        <a href="https://github.com/modelscope/FunClip" target="_blank">⭐ Star FunClip on GitHub</a> ·
         <a href="https://github.com/modelscope/FunASR" target="_blank">🛠️ FunASR</a> ·
         <a href="https://github.com/FunAudioLLM/Fun-ASR" target="_blank">🚀 Fun-ASR</a>
     </p>
@@ -146,11 +146,11 @@ description_html = """
 how_it_works = """
 ### How It Works
 1. **Upload** a video (any format with audio)
-2. **Transcribe** — FunASR extracts speech with precise timestamps
+2. **Transcribe** — Chinese Paraformer ASR adds sentence-level timestamps
 3. **Select** the sentences you want to keep (by index)
 4. **Clip** — FFmpeg cuts and concatenates the selected segments
 
-For the full experience with LLM-assisted smart clipping, install [FunClip](https://github.com/modelscope/FunClip) locally.
+For multilingual ASR and LLM-assisted smart clipping, install the full [FunClip](https://github.com/modelscope/FunClip) app locally.
 """
 
 
