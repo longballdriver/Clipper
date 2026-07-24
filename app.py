@@ -138,7 +138,7 @@ description_html = """
     <p style="font-size: 0.9em; margin-top: 0.8em;">
         <a href="https://github.com/modelscope/FunClip" target="_blank">⭐ Star FunClip on GitHub</a> ·
         <a href="https://github.com/modelscope/FunASR" target="_blank">🛠️ FunASR</a> ·
-        <a href="https://github.com/FunAudioLLM/Fun-ASR" target="_blank">🚀 Fun-ASR</a>
+        <a href="https://github.com/QwenAudio/Fun-ASR" target="_blank">🚀 Fun-ASR</a>
     </p>
 </div>
 """
