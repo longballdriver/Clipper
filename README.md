@@ -22,7 +22,7 @@ Upload a Chinese-language video → FunASR Paraformer transcribes it with senten
 - Lets you select and concatenate one or more sentences
 - Exports the result as an MP4 with FFmpeg
 
-Short videos provide the best interactive experience on the shared CPU runtime. For multilingual ASR and LLM-assisted smart clipping, install the full [FunClip](https://github.com/modelscope/FunClip) app locally. This Space pins `funasr==1.3.27`, matching the latest public PyPI release used by the current demo.
+Short videos provide the best interactive experience on the shared CPU runtime. For multilingual ASR and LLM-assisted smart clipping, install the full [FunClip](https://github.com/modelscope/FunClip) app locally. This Space pins `funasr==1.3.28`, which improves final subtitle stability for VAD-locked regressions and short trailing speech on `STOP`. [Release notes](https://github.com/modelscope/FunASR/releases/tag/v1.3.28)
 
 ## Links
 - **GitHub**: [Star the FunClip repository](https://github.com/modelscope/FunClip)
