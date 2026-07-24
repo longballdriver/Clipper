@@ -26,4 +26,5 @@ Short videos provide the best interactive experience on the shared CPU runtime. 
 
 ## Links
 - **GitHub**: [Star the FunClip repository](https://github.com/modelscope/FunClip)
+- **Versioned release**: [FunClip v2.1.0](https://github.com/modelscope/FunClip/releases/tag/v2.1.0) (`tar.gz`, `zip`, and `SHA256SUMS`)
 - **ASR Engine**: [FunASR](https://github.com/modelscope/FunASR) | [Fun-ASR](https://github.com/QwenAudio/Fun-ASR)
