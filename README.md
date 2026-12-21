@@ -12,19 +12,24 @@ license: mit
 short_description: "Chinese sentence-based video clipping with FunASR"
 ---
 
-# FunClip: ASR-Guided Video Clipping
+# FunClip
 
-Upload a Chinese-language video → FunASR Paraformer transcribes it with sentence-level timestamps → Select one or more sentences → Export the selected segments as a clip.
+Keep the opening and closing lines of a Mandarin video without uploading a file of your own.
 
-## What This Space Does
-- Transcribes Chinese speech with FunASR Paraformer on CPU
-- Returns sentence-level timestamps for each recognized segment
-- Lets you select and concatenate one or more sentences
-- Exports the result as an MP4 with FFmpeg
+1. In **1. Transcribe**, select **Load the 9-second sample**, then **Transcribe Speech**.
+2. In **2. Clip**, select **这并不是告别** and **也是新篇章的开始**. Leave the middle line unchecked.
+3. Select **Generate Clip**. Play the result and check that card 01 cuts to 03. To keep only the middle line, select just **这是一个篇章的结束** and generate another clip.
 
-Short videos provide the best interactive experience on the shared CPU runtime. For multilingual ASR and LLM-assisted smart clipping, install the full [FunClip](https://github.com/modelscope/FunClip) app locally. This Space pins the current public patch, `funasr==1.4.1`; it includes the corrected Hugging Face `paraformer-en` route, safer checkpoint selection, native-runtime ownership and timestamp fixes, and SenseVoice TensorRT/Triton deployment support. [Release notes](https://github.com/modelscope/FunASR/releases/tag/v1.4.1)
+To try another video, upload a short recording with Chinese speech and transcribe it again. The shared CPU runs FunASR 1.4.29 with Paraformer, voice activity detection and punctuation. FFmpeg cuts the selected time ranges in source order. Timestamps are estimates, so review the cut before sharing.
 
-## Links
-- **GitHub**: [Star the FunClip repository](https://github.com/modelscope/FunClip)
-- **Versioned release**: [FunClip v2.1.0](https://github.com/modelscope/FunClip/releases/tag/v2.1.0) (`tar.gz`, `zip`, and `SHA256SUMS`)
-- **ASR Engine**: [FunASR](https://github.com/modelscope/FunASR) | [Fun-ASR](https://github.com/QwenAudio/Fun-ASR)
+## Sample video
+
+[Download the MP4](./chapters.mp4). The narration comes from [FLEURS](https://huggingface.co/datasets/google/fleurs) by Google and the FLEURS authors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mandarin Chinese, `cmn_hans_cn`, test split, row 1 of `0000.parquet` at revision `168de341b3db6859a9bac1c50a2ef5e3b47647e0`. The [original WAV](https://github.com/QwenAudio/Qwen-Audio-Jev/blob/81a243e5750121b557b38aa12695d47154dfdae8/examples/audios/tasks/601158e75e991eeff3dface8.wav) is also used in the [Jev dialect example](https://github.com/QwenAudio/Qwen-Audio-Jev/tree/main/examples/tasks/dialect).
+
+We trimmed the recording, adjusted the pauses between phrases and added three bilingual title cards and a waveform. The sample video is available under CC BY 4.0.
+
+## Run locally
+
+Use [FunClip on GitHub](https://github.com/modelscope/FunClip) to clip by phrase or speaker, work with private video on your own machine, or export subtitles. See the [latest published release](https://github.com/modelscope/FunClip/releases/latest) for source archives and checksums.
+
+[FunASR speech recognition](https://github.com/modelscope/FunASR) · [Fun-ASR](https://github.com/QwenAudio/Fun-ASR)

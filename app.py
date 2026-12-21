@@ -1,6 +1,7 @@
 import os
 import json
 import tempfile
+from pathlib import Path
 import subprocess
 import gradio as gr
 
@@ -18,25 +19,38 @@ model = AutoModel(
 )
 
 
+def load_sample():
+    return str(Path(__file__).with_name("chapters.mp4"))
+
+
+def reset_selection():
+    return "", None, None, gr.update(choices=[], value=[]), None, ""
+
+
 def extract_audio(video_path):
-    audio_path = tempfile.mktemp(suffix=".wav")
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+        audio_path = tmp.name
     cmd = [
         "ffmpeg", "-i", video_path, "-vn", "-acodec", "pcm_s16le",
         "-ar", "16000", "-ac", "1", "-y", audio_path
     ]
-    subprocess.run(cmd, capture_output=True)
+    try:
+        subprocess.run(cmd, capture_output=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        Path(audio_path).unlink(missing_ok=True)
+        return None
     return audio_path
 
 
 def transcribe_video(video_path, progress=gr.Progress()):
     if video_path is None:
-        return "Please upload a video file.", [], None
+        return "Please upload a video file.", None, None
 
     progress(0.1, desc="Extracting audio...")
     audio_path = extract_audio(video_path)
 
-    if not os.path.exists(audio_path):
-        return "Failed to extract audio from video. Make sure it contains an audio track.", [], None
+    if not audio_path:
+        return "Failed to extract audio from video. Make sure it contains an audio track.", None, None
 
     progress(0.3, desc="Transcribing speech...")
     try:
@@ -47,14 +61,14 @@ def transcribe_video(video_path, progress=gr.Progress()):
             sentence_timestamp=True,
         )
     except Exception as e:
-        return f"Transcription error: {str(e)}", [], None
+        return f"Transcription error: {str(e)}", None, None
     finally:
         if os.path.exists(audio_path):
             os.unlink(audio_path)
 
     if not res or not res[0].get("sentence_info"):
         text = res[0].get("text", "") if res else ""
-        return text, [], None
+        return text, None, None
 
     progress(0.8, desc="Processing timestamps...")
     sentences = []
@@ -73,7 +87,14 @@ def transcribe_video(video_path, progress=gr.Progress()):
     )
 
     progress(1.0, desc="Done!")
-    return full_text, sentences, json.dumps(sentences, ensure_ascii=False)
+    return full_text, video_path, json.dumps(sentences, ensure_ascii=False)
+
+
+def clip_current(video_path, sentences_json, selected_indices, source):
+    # The user can change videos while a transcription job is still running.
+    if source != video_path:
+        return None, "Please transcribe the current video before clipping."
+    return clip_video(video_path, sentences_json, selected_indices)
 
 
 def clip_video(video_path, sentences_json, selected_indices):
@@ -101,7 +122,8 @@ def clip_video(video_path, sentences_json, selected_indices):
         else:
             merged.append((start, end))
 
-    output_path = tempfile.mktemp(suffix=".mp4")
+    with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as tmp:
+        output_path = tmp.name
 
     filter_parts = []
     for i, (start, end) in enumerate(merged):
@@ -122,6 +144,7 @@ def clip_video(video_path, sentences_json, selected_indices):
 
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:
+        Path(output_path).unlink(missing_ok=True)
         return None, f"FFmpeg error: {result.stderr[-500:]}"
 
     total_duration = sum(end - start for start, end in merged)
@@ -133,7 +156,7 @@ description_html = """
     <h1 style="font-size: 2.2em; margin-bottom: 0.1em;">✂️ FunClip</h1>
     <p style="font-size: 1.3em; color: #444;">Chinese Video Clipping with FunASR</p>
     <p style="font-size: 1em; color: #666;">
-        Upload a Chinese-language video → Transcribe with sentence-level timestamps → Select segments → Export a clip
+        Load the Mandarin sample or upload a video. Select the lines you want to keep.
     </p>
     <p style="font-size: 0.9em; margin-top: 0.8em;">
         <a href="https://github.com/modelscope/FunClip" target="_blank">⭐ Star FunClip on GitHub</a> ·
@@ -145,7 +168,7 @@ description_html = """
 
 how_it_works = """
 ### How It Works
-1. **Upload** a video (any format with audio)
+1. **Load the sample** or upload a Chinese-language video with an audio track.
 2. **Transcribe** — Chinese Paraformer ASR adds sentence-level timestamps
 3. **Select** the sentences you want to keep (by index)
 4. **Clip** — FFmpeg cuts and concatenates the selected segments
@@ -162,17 +185,27 @@ def build_selector(sentences_json):
     return gr.update(choices=choices, value=[])
 
 
-def launch():
+def build_demo():
     with gr.Blocks(theme=gr.themes.Soft(), title="FunClip - AI Video Clipping") as demo:
         gr.HTML(description_html)
 
         sentences_state = gr.State("")
+        source_state = gr.State(None)
 
         with gr.Tab("1. Transcribe"):
+            sample_btn = gr.Button("Load the 9-second sample")
+            gr.Markdown(
+                "Select **Transcribe Speech**, then open **2. Clip**. "
+                "Check the first and last lines and select **Generate Clip**. "
+                "You should see cards 01 and 03.\n\n"
+                "Audio adapted from [FLEURS](https://huggingface.co/datasets/google/fleurs) "
+                "by Google and the FLEURS authors · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · "
+                "[Original recording and edits](https://huggingface.co/spaces/FunAudioLLM/FunClip/blob/main/README.md#sample-video)"
+            )
             with gr.Row():
-                video_input = gr.Video(label="Upload Video")
+                video_input = gr.Video(label="Input video", interactive=True, height=320)
             transcribe_btn = gr.Button("🎙️ Transcribe Speech", variant="primary", size="lg")
-            transcript_output = gr.Textbox(label="Transcription with Timestamps", lines=12, show_copy_button=True)
+            transcript_output = gr.Textbox(label="Transcription with Timestamps", lines=4, show_copy_button=True)
 
         with gr.Tab("2. Clip"):
             segment_selector = gr.CheckboxGroup(
@@ -184,10 +217,18 @@ def launch():
                 clip_output = gr.Video(label="Output Clip")
                 clip_info = gr.Textbox(label="Info", lines=2)
 
+        sample_btn.click(load_sample, outputs=video_input, queue=False, api_name=False)
+        video_input.change(
+            reset_selection,
+            outputs=[transcript_output, source_state, sentences_state, segment_selector, clip_output, clip_info],
+            queue=False,
+            api_name=False,
+        )
+
         transcribe_btn.click(
             transcribe_video,
             inputs=[video_input],
-            outputs=[transcript_output, gr.State(), sentences_state],
+            outputs=[transcript_output, source_state, sentences_state],
         ).then(
             build_selector,
             inputs=[sentences_state],
@@ -195,15 +236,16 @@ def launch():
         )
 
         clip_btn.click(
-            clip_video,
-            inputs=[video_input, sentences_state, segment_selector],
+            clip_current,
+            inputs=[video_input, sentences_state, segment_selector, source_state],
+            api_name="clip_video",
             outputs=[clip_output, clip_info],
         )
 
         gr.Markdown(how_it_works)
 
-    demo.launch()
+    return demo
 
 
 if __name__ == "__main__":
-    launch()
+    build_demo().launch()
