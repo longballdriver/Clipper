@@ -1,7 +1,8 @@
 # Shorts
 
 Turns long videos into 2-4 minute vertical clips (1080x1920): the source on top, an immersive loop below,
-and word-by-word captions on the seam. Needs FFmpeg and Python 3.10+.
+and word-by-word captions on the seam. Needs FFmpeg, Python 3.10+ and
+either Deno or Node 22+ (yt-dlp uses it for YouTube).
 
 ```
 pip install -r requirements.txt
@@ -15,5 +16,7 @@ python shorts.py render work/ID/video.mp4 --start 12:30 --end 15:10 --hook "He s
 - Any local video works too; skip `fetch`. Without YouTube captions, Whisper transcribes it (downloads a model once).
 - `--bottom gameplay.mp4` replaces the generated tunnel with your own footage. `--focus 0` keeps the left of the
   frame and `--focus 1` the right, for streamers with a corner camera.
+
+`fetch` has to run on your own computer: YouTube refuses downloads from cloud servers.
 
 Post only videos you have permission to reuse. Many creators run clipping programs that grant it.

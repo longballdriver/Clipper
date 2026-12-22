@@ -252,7 +252,7 @@ def render(video, start, end, out, words, bottom=None, hook=None, focus=0.5):
 # ---------- commands ----------
 
 def fetch(url):
-    out = run([sys.executable, "-m", "yt_dlp", "--no-playlist", "-f", "bv*[height<=1080]+ba/b[height<=1080]",
+    out = run([sys.executable, "-m", "yt_dlp", "--no-playlist", "--js-runtimes", "node", "-f", "bv*[height<=1080]+ba/b[height<=1080]",
                "--merge-output-format", "mp4", "--write-info-json", "--write-subs", "--write-auto-subs",
                "--sub-langs", "en,en-orig", "--sub-format", "json3", "--no-simulate", "--print", "after_move:filepath",
                "-o", HERE / "work" / "%(id)s" / "video.%(ext)s", "--", url])
