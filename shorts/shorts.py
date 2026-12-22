@@ -2,7 +2,7 @@
 
   python shorts.py fetch URL                     download video, captions and "most replayed" data
   python shorts.py moments work/ID/video.mp4     rank candidate moments
-  python shorts.py render work/ID/video.mp4 --start 12:30 --end 15:10 -o clips/name.mp4
+  python shorts.py render work/ID/video.mp4 --start 12:30 --end 15:10    save the clip in clips/
 """
 import argparse
 import json
@@ -269,7 +269,7 @@ def main():
     r = sub.add_parser("render")
     r.add_argument("--start", type=seconds, required=True)
     r.add_argument("--end", type=seconds, required=True)
-    r.add_argument("-o", "--out", type=Path, required=True)
+    r.add_argument("-o", "--out", type=Path, help="default: clips/ in this folder, named after the video and start time")
     r.add_argument("--bottom", type=Path, help="your own gameplay/background video (default: generated tunnel)")
     r.add_argument("--hook", help="title shown for the first five seconds")
     r.add_argument("--focus", type=float, default=0.5, help="which part of a wide video to keep: 0 left, 1 right")
@@ -281,6 +281,9 @@ def main():
         return fetch(a.url)
     words = get_words(a.video, a.whisper)
     if a.cmd == "render":
+        if a.out is None:
+            name = a.video.resolve().parent.name if a.video.stem == "video" else a.video.stem
+            a.out = HERE / "clips" / f"{name}_{clock(a.start).replace(':', '-')}.mp4"
         render(a.video, a.start, a.end, a.out, words, a.bottom, a.hook, a.focus)
         return print(a.out)
     if not MIN_LEN <= a.length <= MAX_LEN:
